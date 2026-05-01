@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LeadForge — MarTech Command Center</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{font-family:system-ui,-apple-system,sans-serif;background:#070b14;color:#e2e8f0;min-height:100vh}
+  :root{--blue:#3b82f6;--purple:#6366f1;--teal:#14b8a6;--green:#22c55e;--orange:#f59e0b;--red:#ef4444;--surface:#111827;--surface2:#1a2236;--border:#1e293b}
+
+  /* HEADER */
+  .header{background:linear-gradient(135deg,#0f1629,#1a2236);border-bottom:1px solid var(--border);padding:16px 28px;display:flex;align-items:center;justify-content:space-between}
+  .logo{display:flex;align-items:center;gap:10px}
+  .logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--blue),var(--purple));border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px}
+  .logo-text{font-size:20px;font-weight:700;color:#fff;letter-spacing:-0.3px}
+  .logo-sub{font-size:12px;color:#64748b;margin-top:1px}
+  .header-right{display:flex;align-items:center;gap:16px}
+  .live-badge{display:flex;align-items:center;gap:6px;background:rgba(34,197,94,0.1);border:1px solid rgba(34,197,94,0.3);border-radius:20px;padding:5px 12px;font-size:12px;color:var(--green);font-weight:600}
+  .live-dot{width:7px;height:7px;background:var(--green);border-radius:50%;animation:pulse 1.5s infinite}
+  @keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(34,197,94,0.4)}50%{opacity:0.7;box-shadow:0 0 0 4px rgba(34,197,94,0)}}
+  .stat-mini{text-align:right}
+  .stat-mini-val{font-size:15px;font-weight:700;color:#fff}
+  .stat-mini-lbl{font-size:11px;color:#64748b}
+
+  /* TABS */
+  .tabs{display:flex;background:#0a0f1e;border-bottom:1px solid var(--border);padding:0 28px}
+  .tab{padding:14px 20px;font-size:13px;font-weight:500;color:#64748b;cursor:pointer;border-bottom:2px solid transparent;transition:all 0.2s;white-space:nowrap}
+  .tab:hover{color:#94a3b8}
+  .tab.active{color:var(--blue);border-bottom-color:var(--blue)}
+
+  /* CONTENT */
+  .content{padding:24px 28px;display:none;animation:fadeIn 0.25s ease}
+  .content.active{display:block}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+  /* STAT CARDS */
+  .stat-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;margin-bottom:24px}
+  .stat-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px;position:relative;overflow:hidden}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+  .stat-card.blue::before{background:linear-gradient(90deg,var(--blue),var(--purple))}
+  .stat-card.green::before{background:var(--green)}
+  .stat-card.teal::before{background:var(--teal)}
+  .stat-card.orange::before{background:var(--orange)}
+  .stat-card.purple::before{background:var(--purple)}
+  .stat-card.red::before{background:var(--red)}
+  .stat-val{font-size:22px;font-weight:700;color:#fff;margin-bottom:3px}
+  .stat-lbl{font-size:11px;color:#64748b;text-transform:uppercase;letter-spacing:0.5px}
+  .stat-delta{font-size:11px;color:var(--green);margin-top:4px}
+
+  /* LEAD TABLE */
+  .section-title{font-size:13px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.8px;margin-bottom:12px}
+  .table-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{background:#0d1526;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;font-size:11px;padding:10px 14px;text-align:left;border-bottom:1px solid var(--border)}
+  td{padding:11px 14px;border-bottom:1px solid rgba(30,41,59,0.5);vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr.new-lead{animation:slideIn 0.4s ease}
+  @keyframes slideIn{from{opacity:0;background:rgba(59,130,246,0.08)}to{opacity:1;background:transparent}}
+  .source-badge{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px}
+  .source-fb{background:rgba(59,130,246,0.15);color:#60a5fa}
+  .source-gg{background:rgba(239,68,68,0.15);color:#f87171}
+  .source-native{background:rgba(245,158,11,0.15);color:#fbbf24}
+  .source-organic{background:rgba(34,197,94,0.15);color:#4ade80}
+  .score-bar{display:flex;align-items:center;gap:8px}
+  .score-num{font-weight:700;font-size:13px;width:28px}
+  .score-num.high{color:var(--green)}
+  .score-num.med{color:var(--orange)}
+  .score-bg{width:50px;height:5px;background:#1e293b;border-radius:3px;overflow:hidden}
+  .score-fill{height:100%;border-radius:3px;transition:width 0.5s ease}
+  .score-fill.high{background:var(--green)}
+  .score-fill.med{background:var(--orange)}
+  .status-pill{font-size:11px;font-weight:600;padding:3px 8px;border-radius:20px}
+  .status-sold{background:rgba(34,197,94,0.15);color:var(--green)}
+  .status-routing{background:rgba(59,130,246,0.15);color:var(--blue)}
+  .status-rejected{background:rgba(239,68,68,0.12);color:#f87171}
+  .buyer-name{font-weight:500;color:#e2e8f0}
+  .price{font-weight:700;color:var(--green)}
+  .lead-id{font-family:monospace;font-size:11px;color:#475569}
+  .col-time{color:#64748b;font-size:12px}
+
+  /* AUTOMATION TAB */
+  .workflow-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .workflow-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px}
+  .wf-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .wf-icon{font-size:22px}
+  .wf-status{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:600}
+  .wf-status.active{color:var(--green)}
+  .wf-status.paused{color:var(--orange)}
+  .wf-dot{width:7px;height:7px;border-radius:50%}
+  .wf-dot.active{background:var(--green);animation:pulse 2s infinite}
+  .wf-dot.paused{background:var(--orange)}
+  .wf-title{font-size:14px;font-weight:600;color:#e2e8f0;margin-bottom:5px}
+  .wf-desc{font-size:12px;color:#64748b;line-height:1.5;margin-bottom:12px}
+  .wf-stats{display:flex;gap:16px}
+  .wf-stat{text-align:center}
+  .wf-stat-val{font-size:15px;font-weight:700;color:#fff}
+  .wf-stat-lbl{font-size:10px;color:#64748b;text-transform:uppercase}
+  .wf-divider{height:1px;background:var(--border);margin:12px 0}
+  .wf-last{font-size:11px;color:#475569}
+
+  /* INTEGRATIONS TAB */
+  .int-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .int-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:18px}
+  .int-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+  .int-icon{font-size:24px}
+  .int-status{display:flex;align-items:center;gap:5px}
+  .int-dot{width:7px;height:7px;border-radius:50%}
+  .int-dot.live{background:var(--green);animation:pulse 2s infinite}
+  .int-dot.syncing{background:var(--orange)}
+  .int-name{font-size:14px;font-weight:600;color:#e2e8f0;margin-bottom:3px}
+  .int-category{font-size:11px;color:#64748b;margin-bottom:10px}
+  .int-sync{font-size:11px;color:#475569}
+  .int-sync span{color:#94a3b8}
+
+  /* ATTRIBUTION TAB */
+  .attr-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .attr-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:20px}
+  .attr-title{font-size:13px;font-weight:600;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:16px}
+  .bar-row{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+  .bar-label{width:110px;font-size:12px;color:#94a3b8;text-align:right;flex-shrink:0}
+  .bar-track{flex:1;height:24px;background:#1e293b;border-radius:4px;overflow:hidden;position:relative}
+  .bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:10px;font-size:12px;font-weight:600;color:#fff;transition:width 1.5s ease}
+  .bar-fill.fb{background:linear-gradient(90deg,#1d4ed8,#3b82f6)}
+  .bar-fill.gg{background:linear-gradient(90deg,#b91c1c,#ef4444)}
+  .bar-fill.native{background:linear-gradient(90deg,#b45309,#f59e0b)}
+  .bar-fill.organic{background:linear-gradient(90deg,#166534,#22c55e)}
+  .attr-table table{width:100%}
+  .attr-table th{font-size:11px;color:#64748b;padding:8px 12px}
+  .attr-table td{font-size:12px;padding:9px 12px;border-bottom:1px solid rgba(30,41,59,0.5)}
+  .attr-table tr:last-child td{border-bottom:none}
+  .model-badge{display:inline-flex;align-items:center;gap:6px;background:rgba(99,102,241,0.15);border:1px solid rgba(99,102,241,0.3);border-radius:20px;padding:5px 12px;font-size:11px;color:#a5b4fc;font-weight:600;margin-bottom:16px}
+
+  /* TOAST */
+  .toast-area{position:fixed;bottom:20px;right:20px;display:flex;flex-direction:column;gap:8px;z-index:100}
+  .toast{background:#1a2236;border:1px solid rgba(34,197,94,0.3);border-left:3px solid var(--green);border-radius:8px;padding:10px 14px;font-size:12px;color:#e2e8f0;animation:toastIn 0.3s ease;min-width:260px}
+  @keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+  @keyframes toastOut{from{opacity:1}to{opacity:0;transform:translateX(20px)}}
+
+  /* FOOTER */
+  footer{text-align:center;padding:16px;color:#334155;font-size:11px;border-top:1px solid var(--border);margin-top:20px}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">⚡</div>
+    <div>
+      <div class="logo-text">LeadForge</div>
+      <div class="logo-sub">MarTech Command Center</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="stat-mini">
+      <div class="stat-mini-val" id="hdr-leads">1,847</div>
+      <div class="stat-mini-lbl">Leads Today</div>
+    </div>
+    <div class="stat-mini">
+      <div class="stat-mini-val" id="hdr-rev">$38,450</div>
+      <div class="stat-mini-lbl">Revenue</div>
+    </div>
+    <div class="live-badge"><div class="live-dot"></div> All Systems Live</div>
+  </div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="switchTab('cmd')"> 📊 Command Center</div>
+  <div class="tab" onclick="switchTab('auto')"> ⚙️ Automation Flows</div>
+  <div class="tab" onclick="switchTab('int')"> 🔌 Integrations</div>
+  <div class="tab" onclick="switchTab('attr')"> 🎯 Attribution</div>
+</div>
+
+<!-- TAB 1: COMMAND CENTER -->
+<div id="tab-cmd" class="content active">
+  <div class="stat-grid">
+    <div class="stat-card blue">
+      <div class="stat-val" id="s-leads">1,847</div>
+      <div class="stat-lbl">Leads Today</div>
+      <div class="stat-delta">↑ 12% vs yesterday</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-val" id="s-rev">$38,450</div>
+      <div class="stat-lbl">Revenue Today</div>
+      <div class="stat-delta">↑ $4,200 vs yesterday</div>
+    </div>
+    <div class="stat-card teal">
+      <div class="stat-val">94.2%</div>
+      <div class="stat-lbl">Acceptance Rate</div>
+      <div class="stat-delta">↑ 1.8% vs yesterday</div>
+    </div>
+    <div class="stat-card orange">
+      <div class="stat-val">12</div>
+      <div class="stat-lbl">Active Buyers</div>
+      <div class="stat-delta">2 added this week</div>
+    </div>
+    <div class="stat-card purple">
+      <div class="stat-val" id="s-capi">2,891</div>
+      <div class="stat-lbl">CAPI Events</div>
+      <div class="stat-delta">FB + Google</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-val">98.3%</div>
+      <div class="stat-lbl">AI Scored</div>
+      <div class="stat-delta">Claude AI scorer</div>
+    </div>
+  </div>
+
+  <div class="section-title">🟢 Live Lead Feed</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Lead ID</th>
+          <th>Time</th>
+          <th>Source</th>
+          <th>Type</th>
+          <th>State</th>
+          <th>AI Score</th>
+          <th>Buyer</th>
+          <th>Price</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody id="lead-feed">
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- TAB 2: AUTOMATION -->
+<div id="tab-auto" class="content">
+  <div class="workflow-grid">
+
+    <div class="workflow-card">
+      <div class="wf-header">
+        <span class="wf-icon">📡</span>
+        <div class="wf-status active"><div class="wf-dot active"></div> Active</div>
+      </div>
+      <div class="wf-title">Facebook CAPI Sync</div>
+      <div class="wf-desc">Fires server-side Lead & Purchase events directly to Meta’s Conversions API — bypasses iOS 14 pixel blocking, boosts Event Match Quality to 8.4+.</div>
+      <div class="wf-stats">
+        <div class="wf-stat"><div class="wf-stat-val">1,641</div><div class="wf-stat-lbl">Events Today</div></div>
+        <div class="wf-stat"><div class="wf-stat-val">8.4</div><div class="wf-stat-lbl">Match Quality</div></div>
+        <div class="wf-stat"><div class="wf-stat-val">0</div><div class="wf-stat-lbl">Errors</div></div>
+      </div>
+      <div class="wf-divider"></div>
+      <div class="wf-last">Trigger: Lead accepted → CRM write → CAPI event • Last run: 8s ago</div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="wf-header">
+        <span class="wf-icon">🎯</span>
+        <div class="wf-status active"><div class="wf-dot active"></div> Active</div>
+      </div>
+      <div class="wf-title">Google Enhanced Conversions</div>
+      <div class="wf-desc">Hashes customer email + phone and submits with each conversion to Google Ads API — recovers cross-device attribution lost to cookie deprecation.</div>
+      <div class="wf-stats">
+        <div class="wf-stat"><div class="wf-stat-val">1,250</div><div class="wf-stat-lbl">Events Today</div></div>
+        <div class="wf-stat"><div class="wf-stat-val">91%</div><div class="wf-stat-lbl">Match Rate</div></div>
+        <div class="wf-stat"><div class="wf-stat-val">0</div><div class="wf-stat-lbl">Errors</div></div>
+      </div>
+      <div class="wf-divider"></div>
+      <div class="wf-last">Trigger: Lead sold → SHA-256 hash → Google Ads API • Last run: 12s ago</div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="wf-header">
+        <span class="wf-icon">🤖</span>
+        <div class="wf-status active"><div class="wf-dot active"></div> Active</div>
+      </div>
+      <div class="wf-title">AI Lead Scorer (Claude)</div>
+      <div class="wf-desc">Scores every inbound lead 0–100 before routing. Uses Claude AI to evaluate intent signals, form quality, source history, and buyer match probability.</div>
+      <div class="wf-stats">
+        <div class="wf-stat"><div class="wf-stat-val">1,817</div><div class="wf-stat-lbl">Scored Today</div></div>
+        <div class="wf-stat"><div class="wf-stat-val">67</div><div class="wf-stat-lbl">Avg Score</div></div>
+        <div class="wf-stat"><div class="wf-stat-val">214</div><div class="wf-stat-lbl">Filtered Out</div></div>
+      </div>
+      <div class="wf-divider"></div>
+      <div class="wf-last">Trigger: Lead inbound → Claude API → score written to lead record • &lt;800ms latency</div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="wf-header">
+        <span class="wf-icon">🔀</span>
+        <div class="wf-status active"><div class="wf-dot active"></div> Active</div>
+      </div>
+      <div class="wf-title">Ping-Tree Router (Leadbyte)</div>
+      <div class="wf-desc">Routes each scored lead through a buyer waterfall — highest-bidding buyer gets first offer, cascades down if rejected. Real-time accept/reject via API.</div>
+      <div class="wf-stats">
+        <div class="wf-stat"><div class="wf-stat-val">1,740</div><div class="wf-stat-lbl">Routed Today</div></div>
+        <div class="wf-stat"><div class="wf-stat-val">94.2%</div><div class="wf-stat-lbl">Accept Rate</div></div>
+        <div class="wf-stat"><div class="wf-stat-val">$20.83</div><div class="wf-stat-lbl">Avg Price</div></div>
+      </div>
+      <div class="wf-divider"></div>
+      <div class="wf-last">Score &lt;40: filtered • Score 40–70: standard buyer • Score 70+: premium buyer • Avg: 110ms</div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="wf-header">
+        <span class="wf-icon">💼</span>
+        <div class="wf-status active"><div class="wf-dot active"></div> Active</div>
+      </div>
+      <div class="wf-title">GHL CRM Sync</div>
+      <div class="wf-desc">Writes accepted lead + buyer assignment + AI score to Go High Level contact. Triggers nurture sequence and assigns to rep pipeline automatically.</div>
+      <div class="wf-stats">
+        <div class="wf-stat"><div class="wf-stat-val">1,740</div><div class="wf-stat-lbl">Synced Today</div></div>
+        <div class="wf-stat"><div class="wf-stat-val">99.1%</div><div class="wf-stat-lbl">Success Rate</div></div>
+        <div class="wf-stat"><div class="wf-stat-val">16</div><div class="wf-stat-lbl">Errors</div></div>
+      </div>
+      <div class="wf-divider"></div>
+      <div class="wf-last">n8n webhook → GHL Contact API → Pipeline assignment • Last run: 3s ago</div>
+    </div>
+
+    <div class="workflow-card">
+      <div class="wf-header">
+        <span class="wf-icon">📞</span>
+        <div class="wf-status active"><div class="wf-dot active"></div> Active</div>
+      </div>
+      <div class="wf-title">Power Dialer Queue</div>
+      <div class="wf-desc">Pushes accepted high-score leads (≥70) to Convoso dialer queue within 90 seconds of form fill — speed-to-lead is the single biggest conversion driver.</div>
+      <div class="wf-stats">
+        <div class="wf-stat"><div class="wf-stat-val">312</div><div class="wf-stat-lbl">Queued Today</div></div>
+        <div class="wf-stat"><div class="wf-stat-val">89s</div><div class="wf-stat-lbl">Avg Queue Time</div></div>
+        <div class="wf-stat"><div class="wf-stat-val">28%</div><div class="wf-stat-lbl">Contact Rate</div></div>
+      </div>
+      <div class="wf-divider"></div>
+      <div class="wf-last">Lead scored ≥70 → Convoso API • Score &lt;70 → email nurture • Last run: 1s ago</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TAB 3: INTEGRATIONS -->
+<div id="tab-int" class="content">
+  <div class="int-grid">
+
+    <div class="int-card">
+      <div class="int-header">
+        <span class="int-icon">📱</span>
+        <div class="int-status"><div class="int-dot live"></div></div>
+      </div>
+      <div class="int-name">Facebook Ads</div>
+      <div class="int-category">Paid Acquisition + CAPI</div>
+      <div class="int-sync">Last sync: <span>2 min ago</span> &bull; Events today: <span>1,641</span></div>
+    </div>
+
+    <div class="int-card">
+      <div class="int-header">
+        <span class="int-icon">🔍</span>
+        <div class="int-status"><div class="int-dot live"></div></div>
+      </div>
+      <div class="int-name">Google Ads</div>
+      <div class="int-category">Paid Acquisition + Enhanced Conv.</div>
+      <div class="int-sync">Last sync: <span>3 min ago</span> &bull; Conversions: <span>1,250</span></div>
+    </div>
+
+    <div class="int-card">
+      <div class="int-header">
+        <span class="int-icon">📊</span>
+        <div class="int-status"><div class="int-dot live"></div></div>
+      </div>
+      <div class="int-name">Hyros / Custom Attribution</div>
+      <div class="int-category">Ad Attribution + Tracking</div>
+      <div class="int-sync">Last sync: <span>Live</span> &bull; Touchpoints tracked: <span>5,480</span></div>
+    </div>
+
+    <div class="int-card">
+      <div class="int-header">
+        <span class="int-icon">🔀</span>
+        <div class="int-status"><div class="int-dot live"></div></div>
+      </div>
+      <div class="int-name">Leadbyte</div>
+      <div class="int-category">Lead Routing + Ping-Tree</div>
+      <div class="int-sync">Last sync: <span>Live</span> &bull; Buyers active: <span>12</span></div>
+    </div>
+
+    <div class="int-card">
+      <div class="int-header">
+        <span class="int-icon">🎯</span>
+        <div class="int-status"><div class="int-dot live"></div></div>
+      </div>
+      <div class="int-name">Go High Level</div>
+      <div class="int-category">CRM + Nurture Sequences</div>
+      <div class="int-sync">Last sync: <span>1 min ago</span> &bull; Contacts today: <span>1,740</span></div>
+    </div>
+
+    <div class="int-card">
+      <div class="int-header">
+        <span class="int-icon">⚙️</span>
+        <div class="int-status"><div class="int-dot live"></div></div>
+      </div>
+      <div class="int-name">n8n Automation</div>
+      <div class="int-category">Workflow Orchestration</div>
+      <div class="int-sync">Last sync: <span>Live</span> &bull; Executions today: <span>8,230</span></div>
+    </div>
+
+    <div class="int-card">
+      <div class="int-header">
+        <span class="int-icon">📞</span>
+        <div class="int-status"><div class="int-dot live"></div></div>
+      </div>
+      <div class="int-name">Convoso Dialer</div>
+      <div class="int-category">Power Dialer + Call Center</div>
+      <div class="int-sync">Last sync: <span>Live</span> &bull; Queued today: <span>312</span></div>
+    </div>
+
+    <div class="int-card">
+      <div class="int-header">
+        <span class="int-icon">📈</span>
+        <div class="int-status"><div class="int-dot syncing"></div></div>
+      </div>
+      <div class="int-name">Looker Studio</div>
+      <div class="int-category">Dashboards + Reporting</div>
+      <div class="int-sync">Last sync: <span>15 min ago</span> &bull; Reports: <span>7 live</span></div>
+    </div>
+
+  </div>
+</div>
+
+<!-- TAB 4: ATTRIBUTION -->
+<div id="tab-attr" class="content">
+  <div class="model-badge">🤖 Attribution Model: Data-Driven (Claude AI) — Multi-Touch</div>
+
+  <div class="attr-grid">
+    <div class="attr-card">
+      <div class="attr-title">Lead Volume by Source (Last 30 Days)</div>
+      <div class="bar-row">
+        <div class="bar-label">Facebook Ads</div>
+        <div class="bar-track"><div class="bar-fill fb" id="bar-fb" style="width:0%">42%</div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Google Ads</div>
+        <div class="bar-track"><div class="bar-fill gg" id="bar-gg" style="width:0%">31%</div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Native / Taboola</div>
+        <div class="bar-track"><div class="bar-fill native" id="bar-nat" style="width:0%">17%</div></div>
+      </div>
+      <div class="bar-row">
+        <div class="bar-label">Organic / Referral</div>
+        <div class="bar-track"><div class="bar-fill organic" id="bar-org" style="width:0%">10%</div></div>
+      </div>
+    </div>
+
+    <div class="attr-card attr-table">
+      <div class="attr-title">Cost Per Lead &amp; ROI by Source</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Source</th>
+            <th>Leads</th>
+            <th>CPL</th>
+            <th>Revenue</th>
+            <th>ROI</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Facebook Ads</td>
+            <td>22,680</td>
+            <td>$6.40</td>
+            <td>$472,140</td>
+            <td style="color:var(--green);font-weight:700">+324%</td>
+          </tr>
+          <tr>
+            <td>Google Ads</td>
+            <td>16,740</td>
+            <td>$8.20</td>
+            <td>$348,600</td>
+            <td style="color:var(--green);font-weight:700">+254%</td>
+          </tr>
+          <tr>
+            <td>Native / Taboola</td>
+            <td>9,180</td>
+            <td>$4.10</td>
+            <td>$191,150</td>
+            <td style="color:var(--green);font-weight:700">+408%</td>
+          </tr>
+          <tr>
+            <td>Organic / Referral</td>
+            <td>5,400</td>
+            <td>$0.00</td>
+            <td>$112,500</td>
+            <td style="color:var(--teal);font-weight:700">∞</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST AREA -->
+<div class="toast-area" id="toast-area"></div>
+
+<footer>Built with n8n &bull; Claude AI &bull; Facebook CAPI &bull; Google Ads API &bull; Go High Level &bull; Leadbyte &mdash; Portfolio Demo &mdash; AI Automation Specialist</footer>
+
+<script>
+function switchTab(id) {
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    const ids=['cmd','auto','int','attr'];
+    t.classList.toggle('active', ids[i]===id);
+  });
+  document.querySelectorAll('.content').forEach(c=>c.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  if(id==='attr') animateBars();
+}
+
+// LEAD FEED DATA
+const verticals = ['Home Insurance','Solar Panels','Medicare Supplement','Personal Injury','Auto Insurance','Debt Settlement','Life Insurance'];
+const sources = [
+  {label:'Facebook Ads',cls:'source-fb',sym:'📱'},
+  {label:'Google Ads',cls:'source-gg',sym:'🔍'},
+  {label:'Native',cls:'source-native',sym:'📰'},
+  {label:'Organic',cls:'source-organic',sym:'🌱'}
+];
+const states = ['FL','TX','CA','OH','NY','GA','AZ','NC','MI','PA'];
+const buyers = ['Nationwide Direct','SolarCity Direct','CoverHealth','LegalMatch','AutoQuote Pro','DebtResolve','LifeChoice'];
+let leadCounter = 1004;
+let leadsToday = 1847;
+let revToday = 38450;
+let capiEvents = 2891;
+
+function makeScore() {
+  const s = Math.floor(Math.random()*55)+40;
+  return s;
+}
+
+function addLead(prepend=true) {
+  const src = sources[Math.floor(Math.random()*sources.length)];
+  const vert = verticals[Math.floor(Math.random()*verticals.length)];
+  const state = states[Math.floor(Math.random()*states.length)];
+  const score = makeScore();
+  const buyer = buyers[Math.floor(Math.random()*buyers.length)];
+  const price = (Math.random()*40+8).toFixed(2);
+  const status = score >= 40 ? 'Sold' : 'Rejected';
+  const statusCls = status==='Sold' ? 'status-sold' : 'status-rejected';
+  const scoreClass = score >= 70 ? 'high' : 'med';
+  const scorePct = score+'%';
+  const now = new Date();
+  const timeStr = now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0')+':'+now.getSeconds().toString().padStart(2,'0');
+
+  const tr = document.createElement('tr');
+  tr.className = 'new-lead';
+  tr.innerHTML = `
+    <td class="lead-id">LF-${leadCounter++}</td>
+    <td class="col-time">${timeStr}</td>
+    <td><span class="source-badge ${src.cls}">${src.sym} ${src.label}</span></td>
+    <td style="color:#e2e8f0">${vert}</td>
+    <td style="color:#94a3b8">${state}</td>
+    <td>
+      <div class="score-bar">
+        <span class="score-num ${scoreClass}">${score}</span>
+        <div class="score-bg"><div class="score-fill ${scoreClass}" style="width:${scorePct}"></div></div>
+      </div>
+    </td>
+    <td class="buyer-name">${status==='Sold' ? buyer : '—'}</td>
+    <td class="price">${status==='Sold' ? '$'+price : '—'}</td>
+    <td><span class="status-pill ${statusCls}">${status}</span></td>
+  `;
+
+  const tbody = document.getElementById('lead-feed');
+  if(prepend && tbody.firstChild) {
+    tbody.insertBefore(tr, tbody.firstChild);
+  } else {
+    tbody.appendChild(tr);
+  }
+  while(tbody.children.length > 10) tbody.removeChild(tbody.lastChild);
+
+  if(status==='Sold') {
+    leadsToday++;
+    revToday += parseFloat(price);
+    capiEvents += 2;
+    document.getElementById('s-leads').textContent = leadsToday.toLocaleString();
+    document.getElementById('hdr-leads').textContent = leadsToday.toLocaleString();
+    document.getElementById('s-rev').textContent = '$'+Math.round(revToday).toLocaleString();
+    document.getElementById('hdr-rev').textContent = '$'+Math.round(revToday).toLocaleString();
+    document.getElementById('s-capi').textContent = capiEvents.toLocaleString();
+    if(Math.random()>0.5) showToast('✅ Lead sold to '+buyer+' for $'+price+' — '+vert+' • '+state);
+  }
+}
+
+// SEED INITIAL LEADS
+const seedLeads = [
+  {id:'LF-1003',time:'14:22:41',src:'📱 Facebook Ads',srcCls:'source-fb',vert:'Home Insurance',state:'FL',score:82,buyer:'Nationwide Direct',price:'$47.20',status:'Sold',stCls:'status-sold'},
+  {id:'LF-1002',time:'14:22:38',src:'🔍 Google Ads',srcCls:'source-gg',vert:'Solar Panels',state:'CA',score:74,buyer:'SolarCity Direct',price:'$31.50',status:'Sold',stCls:'status-sold'},
+  {id:'LF-1001',time:'14:22:35',src:'📰 Native',srcCls:'source-native',vert:'Medicare Supplement',state:'OH',score:61,buyer:'CoverHealth',price:'$22.80',status:'Sold',stCls:'status-sold'},
+  {id:'LF-1000',time:'14:22:31',src:'📱 Facebook Ads',srcCls:'source-fb',vert:'Personal Injury',state:'TX',score:38,buyer:'—',price:'—',status:'Rejected',stCls:'status-rejected'},
+  {id:'LF-0999',time:'14:22:28',src:'🌱 Organic',srcCls:'source-organic',vert:'Auto Insurance',state:'NY',score:91,buyer:'AutoQuote Pro',price:'$19.60',status:'Sold',stCls:'status-sold'},
+  {id:'LF-0998',time:'14:22:24',src:'🔍 Google Ads',srcCls:'source-gg',vert:'Debt Settlement',state:'GA',score:67,buyer:'DebtResolve',price:'$28.40',status:'Sold',stCls:'status-sold'},
+  {id:'LF-0997',time:'14:22:20',src:'📱 Facebook Ads',srcCls:'source-fb',vert:'Life Insurance',state:'AZ',score:55,buyer:'LifeChoice',price:'$24.10',status:'Sold',stCls:'status-sold'},
+  {id:'LF-0996',time:'14:22:16',src:'📰 Native',srcCls:'source-native',vert:'Home Insurance',state:'NC',score:44,buyer:'Nationwide Direct',price:'$14.30',status:'Sold',stCls:'status-sold'},
+];
+
+const tbody = document.getElementById('lead-feed');
+seedLeads.forEach(l => {
+  const tr = document.createElement('tr');
+  const scoreClass = l.score >= 70 ? 'high' : 'med';
+  tr.innerHTML = `
+    <td class="lead-id">${l.id}</td>
+    <td class="col-time">${l.time}</td>
+    <td><span class="source-badge ${l.srcCls}">${l.src}</span></td>
+    <td style="color:#e2e8f0">${l.vert}</td>
+    <td style="color:#94a3b8">${l.state}</td>
+    <td>
+      <div class="score-bar">
+        <span class="score-num ${scoreClass}">${l.score}</span>
+        <div class="score-bg"><div class="score-fill ${scoreClass}" style="width:${l.score}%"></div></div>
+      </div>
+    </td>
+    <td class="buyer-name">${l.buyer}</td>
+    <td class="price">${l.price}</td>
+    <td><span class="status-pill ${l.stCls}">${l.status}</span></td>
+  `;
+  tbody.appendChild(tr);
+});
+
+// LIVE LEAD ANIMATION
+setInterval(() => addLead(true), 2800);
+
+// TOAST
+function showToast(msg) {
+  const area = document.getElementById('toast-area');
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.textContent = msg;
+  area.appendChild(t);
+  setTimeout(()=>{
+    t.style.animation='toastOut 0.3s ease forwards';
+    setTimeout(()=>t.remove(), 300);
+  }, 3500);
+}
+
+// BAR ANIMATION
+let barsAnimated = false;
+function animateBars() {
+  if(barsAnimated) return;
+  barsAnimated = true;
+  setTimeout(()=>{ document.getElementById('bar-fb').style.width='78%'; }, 100);
+  setTimeout(()=>{ document.getElementById('bar-gg').style.width='58%'; }, 200);
+  setTimeout(()=>{ document.getElementById('bar-nat').style.width='32%'; }, 300);
+  setTimeout(()=>{ document.getElementById('bar-org').style.width='19%'; }, 400);
+}
+</script>
+</body>
+</html>
